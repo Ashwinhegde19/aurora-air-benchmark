@@ -1,10 +1,26 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Aurora Air — transcontinental flight redefined. An invitation-only aviation experience above the ordinary." />
+  <meta name="color-scheme" content="dark light" />
   <title>Aurora Air — The Art of Arriving</title>
+
+  <!-- Set theme before first paint to avoid flash-of-incorrect-theme (FOUC) -->
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("aurora-theme");
+        var system = window.matchMedia("(prefers-color-scheme: light)").matches
+          ? "light"
+          : "dark";
+        document.documentElement.setAttribute("data-theme", stored || system);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -17,10 +33,12 @@
 </head>
 
 <body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
   <!-- ================= GLOBAL NOISE / DEPTH OVERLAY ================= -->
   <div class="grain" aria-hidden="true"></div>
 
-  <!-- ================= NAVIGATION ================= -->
+  <!-- ================= HEADER / NAVIGATION ================= -->
   <header class="nav" id="nav">
     <div class="nav__inner">
       <a class="nav__brand" href="#top" aria-label="Aurora Air — home">
@@ -49,10 +67,42 @@
       </nav>
 
       <div class="nav__actions">
+        <button
+          class="theme-toggle"
+          id="themeToggle"
+          type="button"
+          aria-pressed="false"
+          aria-label="Switch to light mode"
+        >
+          <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.4" />
+            <g stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+              <line x1="12" y1="2" x2="12" y2="5" />
+              <line x1="12" y1="19" x2="12" y2="22" />
+              <line x1="2" y1="12" x2="5" y2="12" />
+              <line x1="19" y1="12" x2="22" y2="12" />
+              <line x1="4.5" y1="4.5" x2="6.6" y2="6.6" />
+              <line x1="17.4" y1="17.4" x2="19.5" y2="19.5" />
+              <line x1="4.5" y1="19.5" x2="6.6" y2="17.4" />
+              <line x1="17.4" y1="6.6" x2="19.5" y2="4.5" />
+            </g>
+          </svg>
+          <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path
+              d="M20 14.5A8 8 0 0 1 9.5 4 7 7 0 1 0 20 14.5Z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+
         <a href="#booking" class="btn btn--brass" data-magnetic>
           <span>Book a Journey</span>
         </a>
-        <button class="nav__burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+
+        <button class="nav__burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
           <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
             <line x1="3" y1="7" x2="21" y2="7" stroke="currentColor" stroke-width="1.5" />
             <line x1="3" y1="13" x2="16" y2="13" stroke="currentColor" stroke-width="1.5" />
@@ -65,7 +115,7 @@
 
   <!-- ================= MOBILE OVERLAY MENU ================= -->
   <div class="menu" id="menu" aria-hidden="true">
-    <button class="menu__close" id="menuClose" aria-label="Close menu">
+    <button class="menu__close" id="menuClose" type="button" aria-label="Close menu">
       <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
         <line x1="5" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="1.5" />
         <line x1="19" y1="5" x2="5" y2="19" stroke="currentColor" stroke-width="1.5" />
@@ -81,82 +131,91 @@
     <p class="menu__note">Invitation only — Autumn 2024</p>
   </div>
 
-  <main id="top">
+  <main id="main">
     <!-- ================= HERO ================= -->
-    <section class="hero" id="experience">
+    <section class="hero" id="experience" aria-labelledby="hero-title">
       <div class="hero__media" aria-hidden="true">
-        <div class="hero__image"></div>
+        <img
+          class="hero__img"
+          src="https://images.unsplash.com/photo-1502920917128-1aa500764cbd?auto=format&fit=crop&w=2000&q=80"
+          alt="Aerial view of a glacial coastline winding between dark mountains at first light"
+          width="2000"
+          height="1200"
+          fetchpriority="high"
+        />
         <div class="hero__overlay"></div>
       </div>
 
       <div class="hero__content">
         <div class="hero__intro">
           <p class="eyebrow eyebrow--brass reveal">Invitation Only — Autumn 2024</p>
-          <h1 class="hero__title reveal">The art of<br />arriving.</h1>
+          <h1 class="hero__title reveal" id="hero-title">The art of<br />arriving.</h1>
           <p class="hero__subtitle reveal">
             Experience transcontinental flight redefined. Beyond the horizon, above the ordinary.
           </p>
         </div>
 
         <!-- ================= BOOKING WIDGET ================= -->
-        <form class="booking reveal" id="booking" aria-label="Search flights">
-          <div class="booking__field">
-            <label for="from">From</label>
-            <input id="from" name="from" type="text" placeholder="New York — JFK" autocomplete="off" />
-          </div>
-
-          <div class="booking__field">
-            <label for="to">To</label>
-            <input id="to" name="to" type="text" placeholder="Kyoto — KIX" autocomplete="off" />
-          </div>
-
-          <div class="booking__field booking__field--date">
-            <label for="depart">Departure</label>
-            <div class="booking__input-wrap">
-              <input id="depart" name="depart" type="text" placeholder="12 Oct 2024" autocomplete="off" />
-              <svg class="booking__icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-                <rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.4" />
-                <line x1="3" y1="9" x2="21" y2="9" stroke="currentColor" stroke-width="1.4" />
-                <line x1="8" y1="3" x2="8" y2="7" stroke="currentColor" stroke-width="1.4" />
-                <line x1="16" y1="3" x2="16" y2="7" stroke="currentColor" stroke-width="1.4" />
-              </svg>
+        <div class="booking-wrap">
+          <form class="booking reveal" id="booking" aria-label="Search flights">
+            <div class="booking__field">
+              <label for="from">From</label>
+              <input id="from" name="from" type="text" placeholder="New York — JFK" autocomplete="off" />
             </div>
-          </div>
 
-          <div class="booking__field booking__field--date">
-            <label for="return">Return</label>
-            <div class="booking__input-wrap">
-              <input id="return" name="return" type="text" placeholder="21 Oct 2024" autocomplete="off" />
-              <svg class="booking__icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-                <rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.4" />
-                <line x1="3" y1="9" x2="21" y2="9" stroke="currentColor" stroke-width="1.4" />
-                <line x1="8" y1="3" x2="8" y2="7" stroke="currentColor" stroke-width="1.4" />
-                <line x1="16" y1="3" x2="16" y2="7" stroke="currentColor" stroke-width="1.4" />
-              </svg>
+            <div class="booking__field">
+              <label for="to">To</label>
+              <input id="to" name="to" type="text" placeholder="Kyoto — KIX" autocomplete="off" />
             </div>
-          </div>
 
-          <div class="booking__field">
-            <label for="pax">Passengers</label>
-            <input id="pax" name="pax" type="text" placeholder="Two · Business" autocomplete="off" />
-          </div>
+            <div class="booking__field booking__field--date">
+              <label for="depart">Departure</label>
+              <div class="booking__input-wrap">
+                <input id="depart" name="depart" type="text" placeholder="12 Oct 2024" autocomplete="off" />
+                <svg class="booking__icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.4" />
+                  <line x1="3" y1="9" x2="21" y2="9" stroke="currentColor" stroke-width="1.4" />
+                  <line x1="8" y1="3" x2="8" y2="7" stroke="currentColor" stroke-width="1.4" />
+                  <line x1="16" y1="3" x2="16" y2="7" stroke="currentColor" stroke-width="1.4" />
+                </svg>
+              </div>
+            </div>
 
-          <button type="submit" class="btn btn--pill" data-magnetic>
-            <span>Search Flights</span>
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-              <path
-                d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"
-                fill="currentColor"
-              />
-            </svg>
-          </button>
-        </form>
+            <div class="booking__field booking__field--date">
+              <label for="return">Return</label>
+              <div class="booking__input-wrap">
+                <input id="return" name="return" type="text" placeholder="21 Oct 2024" autocomplete="off" />
+                <svg class="booking__icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.4" />
+                  <line x1="3" y1="9" x2="21" y2="9" stroke="currentColor" stroke-width="1.4" />
+                  <line x1="8" y1="3" x2="8" y2="7" stroke="currentColor" stroke-width="1.4" />
+                  <line x1="16" y1="3" x2="16" y2="7" stroke="currentColor" stroke-width="1.4" />
+                </svg>
+              </div>
+            </div>
+
+            <div class="booking__field">
+              <label for="pax">Passengers</label>
+              <input id="pax" name="pax" type="text" placeholder="Two · Business" autocomplete="off" />
+            </div>
+
+            <button type="submit" class="btn btn--pill" id="bookingSubmit" data-magnetic>
+              <span class="btn__label">Search Flights</span>
+              <svg class="btn__icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path
+                  d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"
+                  fill="currentColor"
+                />
+              </svg>
+            </button>
+          </form>
+        </div>
       </div>
 
-      <a href="#destinations" class="hero__scroll" aria-label="Scroll to explore">
+      <a href="#destinations" class="hero__scroll" aria-label="Scroll to explore destinations">
         <svg viewBox="0 0 24 40" width="22" height="40" aria-hidden="true">
           <line x1="12" y1="2" x2="12" y2="34" stroke="currentColor" stroke-width="1.2" />
-          <circle class="hero__scroll-dot" cx="12" cy="6" r="2.4" fill="var(--color-brass)" />
+          <circle class="hero__scroll-dot" cx="12" cy="6" r="2.4" fill="currentColor" />
           <path d="M7 30 L12 36 L17 30" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
         <span class="hero__scroll-label">scroll</span>
@@ -164,10 +223,10 @@
     </section>
 
     <!-- ================= FEATURED DESTINATIONS ================= -->
-    <section class="destinations" id="destinations">
+    <section class="destinations" id="destinations" aria-labelledby="dest-title">
       <div class="section-head reveal">
         <p class="eyebrow">The Atlas</p>
-        <h2 class="section-title">Featured destinations</h2>
+        <h2 class="section-title" id="dest-title">Featured destinations</h2>
         <p class="section-lede">
           A curated quartet of the world's most considered arrivals — each reachable aboard
           our flagship cabin, without compromise.
@@ -175,9 +234,16 @@
       </div>
 
       <div class="dest-grid">
-        <article class="dest-card dest-card--tall reveal" data-img="kyoto">
-          <div class="dest-card__media" style="background-image:url('https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1400&q=80')"></div>
-          <div class="dest-card__veil"></div>
+        <article class="dest-card dest-card--tall reveal">
+          <img
+            class="dest-card__img"
+            src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1400&q=80"
+            alt="The golden pavilion of Kyoto reflected in still, dark water"
+            loading="lazy"
+            width="1400"
+            height="1000"
+          />
+          <div class="dest-card__veil" aria-hidden="true"></div>
           <div class="dest-card__body">
             <h3 class="dest-card__name">Kyoto</h3>
             <p class="dest-card__meta">Direct from $2,450</p>
@@ -191,9 +257,16 @@
           </div>
         </article>
 
-        <article class="dest-card reveal" data-img="reykjavik">
-          <div class="dest-card__media" style="background-image:url('https://images.unsplash.com/photo-1504829857797-ddff29c27927?auto=format&fit=crop&w=1400&q=80')"></div>
-          <div class="dest-card__veil"></div>
+        <article class="dest-card reveal">
+          <img
+            class="dest-card__img"
+            src="https://images.unsplash.com/photo-1504829857797-ddff29c27927?auto=format&fit=crop&w=1400&q=80"
+            alt="Reykjavik's colourful rooftops beneath a vast, pale Nordic sky"
+            loading="lazy"
+            width="1400"
+            height="1000"
+          />
+          <div class="dest-card__veil" aria-hidden="true"></div>
           <div class="dest-card__body">
             <h3 class="dest-card__name">Reykjavik</h3>
             <p class="dest-card__meta">Direct from $1,880</p>
@@ -207,9 +280,16 @@
           </div>
         </article>
 
-        <article class="dest-card reveal" data-img="marrakech">
-          <div class="dest-card__media" style="background-image:url('https://images.unsplash.com/photo-1597211833712-5e41faa202ea?auto=format&fit=crop&w=1200&q=80')"></div>
-          <div class="dest-card__veil"></div>
+        <article class="dest-card reveal">
+          <img
+            class="dest-card__img"
+            src="https://images.unsplash.com/photo-1597211833712-5e41faa202ea?auto=format&fit=crop&w=1200&q=80"
+            alt="A sunlit alleyway through the red ochre walls of Marrakech's medina"
+            loading="lazy"
+            width="1200"
+            height="1000"
+          />
+          <div class="dest-card__veil" aria-hidden="true"></div>
           <div class="dest-card__body">
             <h3 class="dest-card__name">Marrakech</h3>
             <p class="dest-card__meta">Direct from $2,120</p>
@@ -223,9 +303,16 @@
           </div>
         </article>
 
-        <article class="dest-card reveal" data-img="patagonia">
-          <div class="dest-card__media" style="background-image:url('https://images.unsplash.com/photo-1531794343805-7b07b7f0cda6?auto=format&fit=crop&w=1200&q=80')"></div>
-          <div class="dest-card__veil"></div>
+        <article class="dest-card reveal">
+          <img
+            class="dest-card__img"
+            src="https://images.unsplash.com/photo-1531794343805-7b07b7f0cda6?auto=format&fit=crop&w=1200&q=80"
+            alt="Jagged granite peaks rising above a Patagonian forest at dusk"
+            loading="lazy"
+            width="1200"
+            height="1000"
+          />
+          <div class="dest-card__veil" aria-hidden="true"></div>
           <div class="dest-card__body">
             <h3 class="dest-card__name">Patagonia</h3>
             <p class="dest-card__meta">Direct from $3,010</p>
@@ -242,11 +329,11 @@
     </section>
 
     <!-- ================= CABIN EXPERIENCE ================= -->
-    <section class="cabin" id="fleet">
+    <section class="cabin" id="fleet" aria-labelledby="cabin-title">
       <div class="cabin__text">
         <div class="cabin__text-inner">
           <p class="eyebrow eyebrow--brass reveal">The Cabin</p>
-          <h2 class="section-title reveal">Sanctuary at<br />40,000 feet</h2>
+          <h2 class="section-title reveal" id="cabin-title">Sanctuary at<br />40,000 feet</h2>
           <p class="cabin__body reveal">
             Our lie-flat suites unfold into a private horizon. Hand-finished walnut, temperature-
             tuned linen, and a cabin pressurised to the calm of an alpine evening.
@@ -266,25 +353,46 @@
 
       <div class="cabin__media">
         <figure class="cabin__figure reveal">
-          <div class="cabin__img" style="background-image:url('https://images.unsplash.com/photo-1540339832862-474599807836?auto=format&fit=crop&w=1400&q=80')"></div>
+          <img
+            class="cabin__img"
+            src="https://images.unsplash.com/photo-1540339832862-474599807836?auto=format&fit=crop&w=1400&q=80"
+            alt="A private lie-flat cabin suite with warm, low interior lighting"
+            loading="lazy"
+            width="1400"
+            height="1000"
+          />
           <figcaption class="cabin__caption">The Suite</figcaption>
         </figure>
         <figure class="cabin__figure reveal">
-          <div class="cabin__img" style="background-image:url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1400&q=80')"></div>
+          <img
+            class="cabin__img"
+            src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1400&q=80"
+            alt="A plated fine-dining course arranged on linen and slate tableware"
+            loading="lazy"
+            width="1400"
+            height="1000"
+          />
           <figcaption class="cabin__caption">The Table</figcaption>
         </figure>
         <figure class="cabin__figure reveal">
-          <div class="cabin__img" style="background-image:url('https://images.unsplash.com/photo-1583416750470-965b2707b355?auto=format&fit=crop&w=1400&q=80')"></div>
+          <img
+            class="cabin__img"
+            src="https://images.unsplash.com/photo-1583416750470-965b2707b355?auto=format&fit=crop&w=1400&q=80"
+            alt="A quiet airport lounge with low seating and soft, diffused light"
+            loading="lazy"
+            width="1400"
+            height="1000"
+          />
           <figcaption class="cabin__caption">The Lounge</figcaption>
         </figure>
       </div>
     </section>
 
     <!-- ================= LOYALTY STRIP ================= -->
-    <section class="loyalty" id="loyalty">
+    <section class="loyalty" id="loyalty" aria-labelledby="loyalty-title">
       <div class="loyalty__inner reveal">
         <p class="eyebrow">Aurora Society</p>
-        <h2 class="loyalty__title">Membership is the quietest luxury of all.</h2>
+        <h2 class="loyalty__title" id="loyalty-title">Membership is the quietest luxury of all.</h2>
         <p class="loyalty__lede">
           An invitation to the few. Priority boarding, private terminals, and a concierge who
           remembers how you take your coffee at altitude.
@@ -314,7 +422,7 @@
         <p class="footer__tag">The art of arriving.</p>
       </div>
 
-      <div class="footer__cols">
+      <nav class="footer__cols" aria-label="Footer">
         <div class="footer__col">
           <h4>Company</h4>
           <a href="#">Our Story</a>
@@ -343,14 +451,14 @@
           <a href="#">LinkedIn</a>
           <a href="#">Newsletter</a>
         </div>
-      </div>
+      </nav>
     </div>
 
     <div class="footer__bar">
       <p class="footer__copy">© 2024 Aurora Air. All rights reserved. A private aviation experience.</p>
 
       <div class="footer__social" aria-label="Social media">
-        <a href="#" aria-label="Instagram">
+        <a href="#" aria-label="Aurora Air on Instagram">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
             <path
               d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"
@@ -358,7 +466,7 @@
             />
           </svg>
         </a>
-        <a href="#" aria-label="X">
+        <a href="#" aria-label="Aurora Air on X">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
             <path
               d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24h-6.66l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
@@ -366,7 +474,7 @@
             />
           </svg>
         </a>
-        <a href="#" aria-label="LinkedIn">
+        <a href="#" aria-label="Aurora Air on LinkedIn">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
             <path
               d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"

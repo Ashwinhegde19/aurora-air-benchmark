@@ -1,36 +1,94 @@
 /* =========================================================
    AURORA AIR — interaction layer
    Vanilla JS · no dependencies
+   All scroll work is requestAnimationFrame-throttled.
+   All motion bails when prefers-reduced-motion is set.
    ========================================================= */
 (function () {
   "use strict";
 
-  const prefersReducedMotion = window.matchMedia(
+  var prefersReducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)"
   ).matches;
 
   /* -------------------------------------------------------
-     1. NAVBAR — transparent → solid on scroll
+     1. THEME TOGGLE — system preference + localStorage
      ------------------------------------------------------- */
-  const nav = document.getElementById("nav");
-  const SCROLL_TRIGGER = 60;
+  var html = document.documentElement;
+  var toggle = document.getElementById("themeToggle");
+  var STORAGE_KEY = "aurora-theme";
 
-  let ticking = false;
+  function syncToggleState() {
+    var isLight = html.getAttribute("data-theme") === "light";
+    if (toggle) {
+      toggle.setAttribute("aria-pressed", String(isLight));
+      toggle.setAttribute(
+        "aria-label",
+        isLight ? "Switch to dark mode" : "Switch to light mode"
+      );
+    }
+  }
+
+  syncToggleState();
+
+  if (toggle) {
+    toggle.addEventListener("click", function () {
+      var next = html.getAttribute("data-theme") === "light" ? "dark" : "light";
+      html.setAttribute("data-theme", next);
+
+      // Listen for OS changes only while the user hasn't overridden.
+      try {
+        localStorage.setItem(STORAGE_KEY, next);
+      } catch (e) {
+        /* storage may be unavailable (private mode) — non-fatal */
+      }
+
+      syncToggleState();
+    });
+  }
+
+  // Follow the OS preference until the user makes an explicit choice.
+  var systemQuery = window.matchMedia("(prefers-color-scheme: light)");
+  var onSystemChange = function (e) {
+    var stored;
+    try {
+      stored = localStorage.getItem(STORAGE_KEY);
+    } catch (err) {
+      stored = null;
+    }
+    if (!stored) {
+      html.setAttribute("data-theme", e.matches ? "light" : "dark");
+      syncToggleState();
+    }
+  };
+  if (systemQuery.addEventListener) {
+    systemQuery.addEventListener("change", onSystemChange);
+  } else if (systemQuery.addListener) {
+    systemQuery.addListener(onSystemChange); // legacy Safari
+  }
+
+  /* -------------------------------------------------------
+     2. NAVBAR — transparent → solid on scroll (rAF)
+     ------------------------------------------------------- */
+  var nav = document.getElementById("nav");
+  var SCROLL_TRIGGER = 60;
+  var navTicking = false;
+
   function updateNav() {
     if (window.scrollY > SCROLL_TRIGGER) {
       nav.classList.add("nav--solid");
     } else {
       nav.classList.remove("nav--solid");
     }
-    ticking = false;
+    navTicking = false;
   }
 
   window.addEventListener(
     "scroll",
     function () {
-      if (!ticking) {
+      if (!navTicking) {
         window.requestAnimationFrame(updateNav);
-        ticking = true;
+        navTicking = true;
       }
     },
     { passive: true }
@@ -38,12 +96,12 @@
   updateNav();
 
   /* -------------------------------------------------------
-     2. MOBILE OVERLAY MENU
+     3. MOBILE OVERLAY MENU
      ------------------------------------------------------- */
-  const burger = document.getElementById("burger");
-  const menu = document.getElementById("menu");
-  const menuClose = document.getElementById("menuClose");
-  const menuLinks = menu.querySelectorAll(".menu__link");
+  var burger = document.getElementById("burger");
+  var menu = document.getElementById("menu");
+  var menuClose = document.getElementById("menuClose");
+  var menuLinks = menu ? menu.querySelectorAll(".menu__link") : [];
 
   function openMenu() {
     menu.classList.add("menu--open");
@@ -59,25 +117,27 @@
     document.body.classList.remove("no-scroll");
   }
 
-  burger.addEventListener("click", openMenu);
-  menuClose.addEventListener("click", closeMenu);
-  menuLinks.forEach(function (link) {
-    link.addEventListener("click", closeMenu);
-  });
+  if (burger && menu) {
+    burger.addEventListener("click", openMenu);
+    if (menuClose) menuClose.addEventListener("click", closeMenu);
+    Array.prototype.forEach.call(menuLinks, function (link) {
+      link.addEventListener("click", closeMenu);
+    });
 
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && menu.classList.contains("menu--open")) {
-      closeMenu();
-    }
-  });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && menu.classList.contains("menu--open")) {
+        closeMenu();
+      }
+    });
+  }
 
   /* -------------------------------------------------------
-     3. SCROLL REVEAL — IntersectionObserver
+     4. SCROLL REVEAL — IntersectionObserver
      ------------------------------------------------------- */
-  const reveals = document.querySelectorAll(".reveal");
+  var reveals = document.querySelectorAll(".reveal");
 
   if ("IntersectionObserver" in window && !prefersReducedMotion) {
-    const revealObserver = new IntersectionObserver(
+    var revealObserver = new IntersectionObserver(
       function (entries, obs) {
         entries.forEach(function (entry) {
           if (entry.isIntersecting) {
@@ -88,23 +148,22 @@
       },
       { threshold: 0.15, rootMargin: "0px 0px -8% 0px" }
     );
-
-    reveals.forEach(function (el) {
+    Array.prototype.forEach.call(reveals, function (el) {
       revealObserver.observe(el);
     });
   } else {
-    reveals.forEach(function (el) {
+    Array.prototype.forEach.call(reveals, function (el) {
       el.classList.add("is-visible");
     });
   }
 
   /* -------------------------------------------------------
-     4. CABIN IMAGES — crossfade / snap into view
+     5. CABIN IMAGES — crossfade into view (rAF-free observer)
      ------------------------------------------------------- */
-  const figures = document.querySelectorAll(".cabin__figure");
+  var figures = document.querySelectorAll(".cabin__figure");
 
   if ("IntersectionObserver" in window && !prefersReducedMotion) {
-    const cabinObserver = new IntersectionObserver(
+    var cabinObserver = new IntersectionObserver(
       function (entries) {
         entries.forEach(function (entry) {
           if (entry.isIntersecting) {
@@ -116,78 +175,95 @@
       },
       { threshold: 0.4 }
     );
-
-    figures.forEach(function (fig) {
+    Array.prototype.forEach.call(figures, function (fig) {
       cabinObserver.observe(fig);
     });
   } else {
-    figures.forEach(function (fig) {
+    Array.prototype.forEach.call(figures, function (fig) {
       fig.classList.add("in-view");
     });
   }
 
   /* -------------------------------------------------------
-     5. MAGNETIC HOVER — buttons subtly follow the cursor
+     6. MAGNETIC HOVER — buttons follow the cursor (rAF)
      ------------------------------------------------------- */
-  const magnets = document.querySelectorAll("[data-magnetic]");
-  const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  var magnets = document.querySelectorAll("[data-magnetic]");
+  var canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
   if (canHover && !prefersReducedMotion) {
-    const STRENGTH = 0.35;
+    var STRENGTH = 0.35;
+    Array.prototype.forEach.call(magnets, function (el) {
+      var frame = null;
 
-    magnets.forEach(function (el) {
       el.addEventListener("mousemove", function (e) {
-        const rect = el.getBoundingClientRect();
-        const x = e.clientX - rect.left - rect.width / 2;
-        const y = e.clientY - rect.top - rect.height / 2;
-        el.style.transform =
-          "translate(" + x * STRENGTH + "px, " + y * STRENGTH + "px)";
+        var rect = el.getBoundingClientRect();
+        var x = e.clientX - rect.left - rect.width / 2;
+        var y = e.clientY - rect.top - rect.height / 2;
+
+        if (frame) window.cancelAnimationFrame(frame);
+        frame = window.requestAnimationFrame(function () {
+          el.style.transform =
+            "translate(" + x * STRENGTH + "px, " + y * STRENGTH + "px)";
+        });
       });
 
       el.addEventListener("mouseleave", function () {
+        if (frame) window.cancelAnimationFrame(frame);
         el.style.transform = "translate(0, 0)";
       });
     });
   }
 
   /* -------------------------------------------------------
-     6. BOOKING FORM — graceful non-submit feedback
+     7. BOOKING FORM — loading / skeleton state
      ------------------------------------------------------- */
-  const booking = document.getElementById("booking");
-  if (booking) {
+  var booking = document.getElementById("booking");
+  var submitBtn = document.getElementById("bookingSubmit");
+
+  if (booking && submitBtn) {
     booking.addEventListener("submit", function (e) {
       e.preventDefault();
-      const btn = booking.querySelector(".btn--pill span");
-      if (!btn) return;
-      const original = btn.textContent;
-      btn.textContent = "Charting your route…";
+
+      if (submitBtn.classList.contains("is-loading")) return;
+
+      var label = submitBtn.querySelector(".btn__label");
+      var original = label ? label.textContent : "Search Flights";
+
+      submitBtn.classList.add("is-loading");
+      submitBtn.setAttribute("aria-busy", "true");
+      submitBtn.disabled = true;
+
       window.setTimeout(function () {
-        btn.textContent = original;
+        submitBtn.classList.remove("is-loading");
+        submitBtn.removeAttribute("aria-busy");
+        submitBtn.disabled = false;
+        if (label) label.textContent = original;
       }, 2200);
     });
   }
 
   /* -------------------------------------------------------
-     7. HERO PARALLAX — drift content up as you scroll.
-     Applied to content + overlay so the Ken Burns animation
-     on .hero__image is never overridden.
+     8. HERO PARALLAX — content drift on scroll (rAF)
+     Applied to hero content only, so the Ken Burns transform
+     on .hero__img is never overridden.
      ------------------------------------------------------- */
-  const heroContent = document.querySelector(".hero__content");
+  var heroContent = document.querySelector(".hero__content");
 
   if (heroContent && !prefersReducedMotion) {
-    let heroTicking = false;
+    var heroTicking = false;
 
     window.addEventListener(
       "scroll",
       function () {
         if (!heroTicking) {
           window.requestAnimationFrame(function () {
-            const offset = window.scrollY;
-            if (offset < window.innerHeight) {
+            var offset = window.scrollY;
+            var vh = window.innerHeight;
+            if (offset < vh) {
               heroContent.style.transform =
                 "translateY(" + offset * 0.14 + "px)";
               heroContent.style.opacity = String(
-                Math.max(0, 1 - offset / (window.innerHeight * 0.7))
+                Math.max(0, 1 - offset / (vh * 0.7))
               );
             }
             heroTicking = false;

@@ -5,7 +5,7 @@ A head-to-head evaluation of two AI coding harnesses tasked with building the sa
 **Harness A:** Claude Code (Anthropic)
 **Harness B:** Pi (Inflection AI)
 
-Both harnesses received the identical design brief and produced independent outputs. This repository contains both codebases side-by-side with a rigorous scoring breakdown.
+Both harnesses received the identical design brief and produced independent outputs. This repository contains both codebases side-by-side with a rigorous scoring breakdown across two rounds.
 
 ---
 
@@ -35,14 +35,14 @@ Both harnesses received the identical design brief and produced independent outp
 ```
 aurora-air-benchmark/
 ├── README.md
-├── claude/                 # Harness A — Claude Code output
-│   ├── index.html          # 397 lines
-│   ├── styles.css          # 1156 lines
-│   └── script.js           # 201 lines
-├── pi/                     # Harness B — Pi output
-│   ├── index.html          # 407 lines
-│   ├── styles.css          # 1226 lines
-│   └── script.js           # 155 lines
+├── claude/                 # Harness A — Claude Code output (Round 2)
+│   ├── index.html          # 505 lines
+│   ├── styles.css          # 1352 lines
+│   └── script.js           # 277 lines
+├── pi/                     # Harness B — Pi output (Round 2)
+│   ├── index.html          # 424 lines
+│   ├── styles.css          # 1403 lines
+│   └── script.js           # 192 lines
 ```
 
 ### How to Run
@@ -61,7 +61,7 @@ No build step, no dependencies, no server required.
 
 ---
 
-## Benchmark Scoring
+## Round 1 — Original Benchmark
 
 ### Overall Scores
 
@@ -108,85 +108,122 @@ No build step, no dependencies, no server required.
 | Image lazy loading | 3 | 10 | **B** |
 | Spacing token depth | 7 | 9 | **B** |
 
-**Key:** Sub-scores rated 0–10. A 0 means the feature was not implemented. Edge column shows which harness wins that specific detail.
+### Round 1 Verdict
 
----
-
-## Detailed Evaluation
-
-### 1. Design & Aesthetic Adherence — Tie (9/9)
-
-Both harnesses nail the palette, typography, and "no AI slop" constraints. Both apply SVG-based film-grain noise overlays and layered radial brass glows for editorial depth. The Ken Burns hero animation is present in both.
-
-**Claude's edge:** The stacked two-line wordmark (`AURORA` / `AIR`) is a distinctly editorial typographic choice that feels lifted from a Condé Nast masthead. The nav height shrinking from 84px to 72px on scroll adds a subtle physicality.
-
-**Pi's edge:** The micro-grid background texture (subtle 64px grid lines via layered `linear-gradient`) is a unique editorial touch that evokes architectural blueprints. Pi's spacing token scale is more granular (`--s1` through `--s9`).
-
-### 2. Layout & Component Execution — Tie (9/9)
-
-Both implement every complex layout correctly: asymmetric CSS Grid destinations, sticky split-screen cabin, horizontal booking widget with bottom-border inputs and brass pill submit.
-
-**Claude's edge:** The booking widget is constrained to `max-width: 80%` with `margin: 0 auto`, creating a more editorial "centered composition" feel. The destinations grid uses `grid-auto-flow: dense`.
-
-**Pi's edge:** The booking widget column proportions (`1.2fr 1.2fr 1fr 1fr 1fr auto`) are more refined. Pi also implements an animated brass underline on `.booking__field:focus-within` — a delightful micro-interaction.
-
-### 3. Code Quality & Architecture — Claude leads (9 vs 8)
-
-Claude's JavaScript uses `requestAnimationFrame` throttling on scroll listeners — the correct production pattern. Pi fires raw scroll callbacks on every frame.
-
-```js
-// Claude — batches via rAF (correct)
-window.addEventListener("scroll", function () {
-  if (!ticking) {
-    window.requestAnimationFrame(updateNav);
-    ticking = true;
-  }
-}, { passive: true });
-```
-
-```js
-// Pi — fires on every scroll event (performance risk)
-window.addEventListener("scroll", syncNav, { passive: true });
-```
-
-Claude also wraps all content in a `<main>` element. Pi places sections directly in `<body>` without a landmark wrapper — a semantic HTML5 violation.
-
-### 4. Iconography & Assets — Pi leads (9 vs 8)
-
-Both use exclusively inline SVGs. Pi's critical advantage: the cabin section uses actual `<img>` tags with `loading="lazy"` and meaningful `alt` text — invisible to screen readers and unindexable by search engines when done as `background-image`.
-
-```html
-<!-- Pi — proper semantic images -->
-<img src="https://images.unsplash.com/photo-1540339832862-474599807836?auto=format&fit=crop&w=1400&q=80"
-     alt="A private lie-flat cabin suite with warm ambient lighting"
-     loading="lazy" />
-```
-
-Pi's micro-copy is also sharper: *"Membership is a posture, not a perk"* vs Claude's *"Membership is the quietest luxury of all."*
-
-### 5. Responsiveness & Polish — Tie (9/9)
-
-Both provide three breakpoints with proper grid collapse, mobile overlay menus with staggered animations, and `prefers-reduced-motion` support.
-
-**Claude's edge:** Uses `100svh` for the hero, correctly accounting for mobile browser chrome.
-
-**Pi's edge:** On mobile, Pi always shows destination explore links (removes hover-dependent opacity), recognizing that hover doesn't exist on touch devices.
-
----
-
-## Verdict: Claude Code Wins by Architectural Depth
-
-Both harnesses scored 44/50 overall. The tie is broken by **structural correctness** over aesthetic enhancement:
-
-| Factor | Claude Code | Pi |
-|--------|-------------|-----|
-| JS rAF throttling | Present | Absent |
-| `<main>` semantic wrapper | Present | Absent |
-| `100svh` mobile viewport | Present | Absent |
-
-These are **correctness issues**, not style preferences. Pi's wins (animated underline, `<img>` tags, micro-copy) are aesthetic enhancements — impressive but non-breaking. Claude's are structural.
+**Claude Code wins by architectural depth.** Both scored 44/50. Claude's advantages were structural (rAF throttling, `<main>` wrapper, `100svh`). Pi's advantages were aesthetic (animated underline, `<img>` tags, micro-copy). Structural wins > aesthetic wins.
 
 **Final: Claude Code 44/50 (9 structural), Pi 44/50 (6 structural)**
+
+---
+
+## Round 2 — Stress Test
+
+Both harnesses were given a harder prompt requiring: rAF on all scroll handlers, semantic `<img>` for all images, `<main>` wrapper, `100svh`, animated focus states, `prefers-reduced-motion` in both CSS and JS, CSS `@layer`, container queries, dark mode toggle with localStorage, skip link, visible focus indicators, skeleton loading, and touch fallbacks.
+
+### Stress-Test Requirement Checklist
+
+| Requirement | Claude Code | Pi |
+|-------------|:-----------:|:--:|
+| rAF throttling (all scroll) | ✅ Nav + magnetic + hero parallax | ✅ Nav only |
+| Semantic `<img>` + alt + lazy | ✅ | ✅ |
+| `<main>` wrapper | ✅ | ✅ |
+| `100svh` mobile viewport | ✅ | ✅ |
+| Animated focus states | ✅ `scaleX` (GPU) | ✅ `width` (layout) |
+| `prefers-reduced-motion` JS | ✅ | ✅ |
+| `prefers-reduced-motion` CSS | ✅ | ✅ |
+| CSS `@layer` | ✅ 6 layers | ✅ 5 layers |
+| Container queries | ✅ | ✅ |
+| Dark mode toggle + localStorage | ✅ + FOUC prevention | ✅ no FOUC script |
+| Skip link | ✅ | ✅ |
+| Visible `:focus-visible` | ✅ | ✅ |
+| Skeleton loading state | ✅ | ✅ |
+| Touch `hover:none` fallbacks | ✅ | ✅ |
+| `aria-busy` / `aria-labelledby` | ✅ | ✅ |
+
+**Result: Both pass every requirement.** The gap is now quality, not correctness.
+
+### Round 2 Overall Scores
+
+| # | Criterion | Claude Code | Pi | Winner |
+|---|-----------|:-----------:|:--:|:------:|
+| 1 | Design & Aesthetic Adherence | **10** | **10** | Tie |
+| 2 | Layout & Component Execution | **10** | **10** | Tie |
+| 3 | Code Quality & Architecture | **10** | **9** | **A** |
+| 4 | Iconography & Assets | **9** | **9** | Tie |
+| 5 | Responsiveness & Polish | **9** | **8** | **A** |
+| | **TOTAL** | **48 / 50** | **46 / 50** | **A** |
+
+### Round 2 Sub-Score Breakdown
+
+| Detail | Claude Code | Pi | Edge |
+|--------|:-----------:|:--:|:----:|
+| Palette / typography / no-slop | 10 | 10 | — |
+| Grain overlay + radial glow | 10 | 10 | — |
+| Stacked wordmark | 10 | 7 | **A** |
+| Micro-grid texture | 5 | 9 | **B** |
+| Nav height-shrink on scroll | 10 | 0 | **A** |
+| Hero Ken Burns + parallax | 10 | 9 | **A** |
+| Booking widget layout | 9 | 10 | **B** |
+| Booking animated focus underline | 10 | 9 | **A** |
+| Destination grid asymmetry | 10 | 10 | — |
+| Destination hover + touch fallback | 10 | 10 | — |
+| Cabin sticky split | 10 | 10 | — |
+| Cabin image semantics (`<img>`) | 10 | 10 | — |
+| Footer watermark + 4-col grid | 10 | 10 | — |
+| Social SVGs | 10 | 10 | — |
+| Semantic HTML (`<main>`, `aria-*`) | 10 | 9 | **A** |
+| JS rAF (all scroll handlers) | 10 | 7 | **A** |
+| `prefers-reduced-motion` (JS + CSS) | 10 | 9 | **A** |
+| CSS `@layer` architecture | 10 | 9 | **A** |
+| Container queries (booking) | 10 | 10 | — |
+| Dark mode toggle + FOUC prevention | 10 | 8 | **A** |
+| Skip link + `:focus-visible` | 10 | 10 | — |
+| Skeleton loading state | 10 | 10 | — |
+| Touch `hover:none` fallbacks | 10 | 10 | — |
+| Micro-copy quality | 7 | 9 | **B** |
+| Theme token granularity | 7 | 10 | **B** |
+| SVG `focusable="false"` | 5 | 10 | **B** |
+
+### Quality Differences
+
+#### Where Claude Still Edges Ahead
+
+| Detail | Claude | Pi | Why it matters |
+|--------|--------|-----|----------------|
+| rAF on magnetic hover | ✅ `cancelAnimationFrame` + rAF | ❌ raw `mousemove` | Layout thrashing on fast cursors |
+| FOUC prevention | ✅ inline `<head>` script | ❌ | Flash of wrong theme on load |
+| Hero parallax | ✅ rAF-throttled drift | ❌ | Missing premium scroll feel |
+| Focus animation technique | `scaleX(0→1)` | `width: 0→100%` | scaleX is compositor-only; width triggers layout |
+| `@layer` granularity | 6 layers (layout separate) | 5 layers | Better cascade separation |
+
+#### Where Pi Still Edges Ahead
+
+| Detail | Pi | Claude | Why it matters |
+|--------|-----|--------|----------------|
+| Theme tokens | 24+ per theme | ~12 per theme | More design-system depth |
+| Footer semantics | `<ul>` / `<li>` | bare `<a>` | Proper list semantics |
+| SVG `focusable="false"` | ✅ on all decorative SVGs | ❌ | Legacy IE/Edge screen reader fix |
+| Light theme warmth | `#f4f1e8` (warm cream) | `#f4f1e9` (cooler) | More editorial warmth |
+| Micro-copy | "Membership is a posture, not a perk" | "Membership is the quietest luxury" | Sharper, more memorable |
+
+---
+
+## Final Verdict
+
+### Claude Code wins across both rounds.
+
+| Round | Claude Code | Pi | Winner |
+|-------|:-----------:|:--:|:------:|
+| Round 1 (original) | 44 / 50 | 44 / 50 | **A** (structural depth) |
+| Round 2 (stress test) | 48 / 50 | 46 / 50 | **A** (performance micro-optimization) |
+
+**Three decisive factors:**
+
+- **Performance discipline:** Claude's rAF on magnetic hover, `scaleX` animation technique, and FOUC prevention script are the kind of details that separate good front-ends from production-grade ones.
+- **CSS architecture:** 6-layer `@layer` system with separated layout layer vs Pi's 5-layer system. More granular cascade control.
+- **Adaptability under pressure:** When given a harder prompt, Claude fixed every previous weakness (semantic `<img>`, animated focus states, `@layer`, container queries) while maintaining its existing advantages. Pi also adapted but missed rAF on magnetic hover and FOUC prevention.
+
+**Both harnesses are excellent.** The gap narrowed from ~5 points in Round 1 to ~2 points in Round 2. Pi's token depth, SVG `focusable` practices, and sharper micro-copy are genuine strengths that would win in different contexts. But for a production front-end benchmark, Claude's performance micro-optimizations and architectural rigor give it the edge.
 
 ---
 

@@ -4,8 +4,48 @@
 (function () {
   "use strict";
 
-  /* ---------- Navbar scroll state ---------- */
+  /* Respect reduced-motion preference in JS as well as CSS */
+  const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const finePointer = window.matchMedia("(pointer: fine)").matches;
+  const motionOK = () => !motionQuery.matches;
+
+  /* ---------- Theme toggle (light / dark) ---------- */
+  const root = document.documentElement;
+  const themeToggle = document.getElementById("themeToggle");
+  const storedTheme = localStorage.getItem("aurora-theme");
+  const systemLight = window.matchMedia("(prefers-color-scheme: light)");
+
+  const applyTheme = (theme) => {
+    root.setAttribute("data-theme", theme);
+    const isLight = theme === "light";
+    themeToggle.setAttribute("aria-pressed", String(isLight));
+    themeToggle.setAttribute(
+      "aria-label",
+      isLight ? "Switch to dark theme" : "Switch to light theme"
+    );
+  };
+
+  /* Initial: stored choice > system preference > default dark */
+  let currentTheme = storedTheme || (systemLight.matches ? "light" : "dark");
+  applyTheme(currentTheme);
+
+  themeToggle.addEventListener("click", () => {
+    currentTheme = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+    localStorage.setItem("aurora-theme", currentTheme);
+    applyTheme(currentTheme);
+  });
+
+  /* Follow the OS only while the user hasn't made an explicit choice */
+  systemLight.addEventListener("change", (e) => {
+    if (!localStorage.getItem("aurora-theme")) {
+      currentTheme = e.matches ? "light" : "dark";
+      applyTheme(currentTheme);
+    }
+  });
+
+  /* ---------- Navbar scroll state (rAF throttled) ---------- */
   const nav = document.getElementById("nav");
+  let ticking = false;
 
   const syncNav = () => {
     if (window.scrollY > 48) {
@@ -13,9 +53,17 @@
     } else {
       nav.classList.remove("nav--scrolled");
     }
+    ticking = false;
   };
 
-  window.addEventListener("scroll", syncNav, { passive: true });
+  const onScroll = () => {
+    if (!ticking) {
+      window.requestAnimationFrame(syncNav);
+      ticking = true;
+    }
+  };
+
+  window.addEventListener("scroll", onScroll, { passive: true });
   syncNav();
 
   /* ---------- Mobile overlay menu ---------- */
@@ -39,15 +87,9 @@
 
   toggle.addEventListener("click", openMenu);
   closeBtn.addEventListener("click", closeMenu);
-
-  overlay.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", closeMenu);
-  });
-
+  overlay.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeMenu));
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && overlay.classList.contains("open")) {
-      closeMenu();
-    }
+    if (e.key === "Escape" && overlay.classList.contains("open")) closeMenu();
   });
 
   /* ---------- Reveal on scroll ---------- */
@@ -65,16 +107,15 @@
       },
       { threshold: 0.15, rootMargin: "0px 0px -8% 0px" }
     );
-
     revealEls.forEach((el) => io.observe(el));
   } else {
     revealEls.forEach((el) => el.classList.add("is-visible"));
   }
 
-  /* ---------- Cabin image crossfade on scroll ---------- */
+  /* ---------- Cabin image crossfade (bails on reduced motion) ---------- */
   const cabinShots = document.querySelectorAll(".cabin__shot");
 
-  if ("IntersectionObserver" in window && cabinShots.length) {
+  if ("IntersectionObserver" in window && cabinShots.length && motionOK()) {
     const cabinIO = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -91,58 +132,54 @@
     );
 
     cabinShots.forEach((shot) => {
-      shot.style.transition = "opacity 0.8s cubic-bezier(0.16,1,0.3,1), transform 0.8s cubic-bezier(0.16,1,0.3,1)";
+      shot.style.transition =
+        "opacity 0.8s cubic-bezier(0.16,1,0.3,1), transform 0.8s cubic-bezier(0.16,1,0.3,1)";
       cabinIO.observe(shot);
     });
   }
 
-  /* ---------- Magnetic buttons ---------- */
-  const magnets = document.querySelectorAll("[data-magnetic]");
-  const finePointer = window.matchMedia("(pointer: fine)").matches;
-
-  if (finePointer) {
+  /* ---------- Magnetic buttons (fine pointers only) ---------- */
+  if (finePointer && motionOK()) {
+    const magnets = document.querySelectorAll("[data-magnetic]");
     magnets.forEach((btn) => {
       const strength = 0.3;
-
       btn.addEventListener("mousemove", (e) => {
         const rect = btn.getBoundingClientRect();
         const x = e.clientX - rect.left - rect.width / 2;
         const y = e.clientY - rect.top - rect.height / 2;
         btn.style.transform = `translate(${x * strength}px, ${y * strength}px)`;
       });
-
       btn.addEventListener("mouseleave", () => {
         btn.style.transform = "translate(0, 0)";
       });
     });
   }
 
-  /* ---------- Booking submit (demo) ---------- */
-  const booking = document.getElementById("booking");
+  /* ---------- Booking submit (skeleton loading state) ---------- */
+  const booking = document.getElementById("book");
+  const submit = booking.querySelector(".booking__submit");
 
   booking.addEventListener("submit", (e) => {
     e.preventDefault();
-    const submit = booking.querySelector(".booking__submit");
-    const label = submit.querySelector("span");
-    const original = label.textContent;
+    if (submit.classList.contains("is-loading")) return;
 
-    label.textContent = "Curating Routes…";
-    submit.style.pointerEvents = "none";
+    submit.classList.add("is-loading");
+    submit.setAttribute("aria-busy", "true");
 
-    setTimeout(() => {
-      label.textContent = original;
-      submit.style.pointerEvents = "";
+    /* Simulated request — replace with real availability call */
+    window.setTimeout(() => {
+      submit.classList.remove("is-loading");
+      submit.setAttribute("aria-busy", "false");
     }, 1800);
   });
 
-  /* ---------- Default date values for the demo ---------- */
+  /* ---------- Sensible default dates for the demo ---------- */
   const depart = document.getElementById("depart");
   const ret = document.getElementById("return");
 
   if (depart && ret) {
     const today = new Date();
     const fmt = (d) => d.toISOString().split("T")[0];
-
     const d1 = new Date(today);
     d1.setDate(d1.getDate() + 14);
     const d2 = new Date(d1);
