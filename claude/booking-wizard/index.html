@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Aurora Air — reserve your journey. A three-step flight, seat and payment experience." />
+  <meta name="color-scheme" content="dark light" />
+  <title>Aurora Air — Reserve a Journey</title>
+
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("aurora-theme");
+        var system = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", stored || system);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- ================= HEADER ================= -->
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="#main" aria-label="Aurora Air — home">
+        <svg class="brand__mark" viewBox="0 0 48 48" width="38" height="38" aria-hidden="true">
+          <circle cx="24" cy="24" r="22" fill="none" stroke="currentColor" stroke-width="1" />
+          <path
+            d="M24 7 L30 26 L24 22 L18 26 Z M24 22 L24 40 M19 33 L24 36 L29 33"
+            fill="none" stroke="currentColor" stroke-width="1.4"
+            stroke-linejoin="round" stroke-linecap="round"
+          />
+        </svg>
+        <span class="brand__word"><span>AURORA</span><span class="brand__word-sub">AIR</span></span>
+      </a>
+
+      <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="Switch to light mode">
+        <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.4" />
+          <g stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+            <line x1="12" y1="2" x2="12" y2="5" /><line x1="12" y1="19" x2="12" y2="22" />
+            <line x1="2" y1="12" x2="5" y2="12" /><line x1="19" y1="12" x2="22" y2="12" />
+            <line x1="4.5" y1="4.5" x2="6.6" y2="6.6" /><line x1="17.4" y1="17.4" x2="19.5" y2="19.5" />
+            <line x1="4.5" y1="19.5" x2="6.6" y2="17.4" /><line x1="17.4" y1="6.6" x2="19.5" y2="4.5" />
+          </g>
+        </svg>
+        <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path d="M20 14.5A8 8 0 0 1 9.5 4 7 7 0 1 0 20 14.5Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="wizard" aria-label="Flight booking">
+    <!-- ================= PROGRESS ================= -->
+    <nav class="progress" aria-label="Booking steps">
+      <ol class="progress__list">
+        <li class="progress__step is-active" data-step="1">
+          <button class="progress__btn" type="button" data-goto="1">
+            <span class="progress__num">1</span>
+            <span class="progress__label">Select Flight</span>
+          </button>
+        </li>
+        <li class="progress__step" data-step="2">
+          <button class="progress__btn" type="button" data-goto="2">
+            <span class="progress__num">2</span>
+            <span class="progress__label">Choose Seats</span>
+          </button>
+        </li>
+        <li class="progress__step" data-step="3">
+          <button class="progress__btn" type="button" data-goto="3">
+            <span class="progress__num">3</span>
+            <span class="progress__label">Review &amp; Pay</span>
+          </button>
+        </li>
+      </ol>
+      <div class="progress__track" aria-hidden="true"><span class="progress__fill" id="progressFill"></span></div>
+    </nav>
+
+    <!-- ================= VIEWPORT ================= -->
+    <div class="viewport" id="viewport">
+
+      <!-- ---------- STEP 1: FLIGHTS ---------- -->
+      <section class="step step--flights is-active" id="step-1" aria-labelledby="step1-title" tabindex="-1">
+        <div class="step__head">
+          <picture class="banner">
+            <source media="(max-width: 680px)" srcset="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=800&h=600&q=80" />
+            <source media="(min-width: 681px)" srcset="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1600&h=520&q=80" />
+            <img class="banner__img" src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1600&h=520&q=80"
+                 alt="The golden pavilion of Kyoto reflected in still water at dusk" width="1600" height="520" fetchpriority="high" />
+          </picture>
+          <div class="step__head-text">
+            <p class="eyebrow eyebrow--brass">New York (JFK) → Kyoto (KIX)</p>
+            <h1 class="step__title" id="step1-title">Select your flight</h1>
+            <p class="step__lede">Four invitations to cross the hemisphere. Choose the cadence that suits your journey.</p>
+          </div>
+        </div>
+
+        <div class="results-bar">
+          <p class="results-bar__count" id="resultsCount" aria-live="polite">4 flights found</p>
+
+          <div class="dropdown" id="sortDropdown">
+            <span class="dropdown__caption" id="sortCaption">Sort by</span>
+            <button class="dropdown__trigger" id="sortTrigger" type="button"
+                    aria-haspopup="listbox" aria-expanded="false" aria-labelledby="sortCaption sortTrigger">
+              <span class="dropdown__value" id="sortValue">Price</span>
+              <svg class="dropdown__chev" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path d="M6 9 L12 15 L18 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <ul class="dropdown__menu" id="sortMenu" role="listbox" aria-label="Sort flights" tabindex="-1" hidden>
+              <li class="dropdown__opt is-selected" role="option" aria-selected="true" id="opt-price" data-value="price">Price — lowest first</li>
+              <li class="dropdown__opt" role="option" aria-selected="false" id="opt-duration" data-value="duration">Duration — shortest first</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="flights" id="flightResults"></div>
+
+        <div class="step__nav">
+          <span class="step__hint" id="flightHint">Select a flight to continue</span>
+          <button class="btn btn--brass" id="toStep2" type="button" disabled data-magnetic>
+            <span>Choose Seats</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><line x1="4" y1="12" x2="18" y2="12" stroke="currentColor" stroke-width="1.4"/><path d="M13 7 L19 12 L13 17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- ---------- STEP 2: SEATS ---------- -->
+      <section class="step step--seats" id="step-2" aria-labelledby="step2-title" tabindex="-1" hidden>
+        <div class="seats-layout">
+          <div class="seats-main">
+            <div class="step__head-text">
+              <p class="eyebrow eyebrow--brass">Cabin — Boeing 777-300ER</p>
+              <h2 class="step__title" id="step2-title">Choose your seat</h2>
+              <p class="step__lede">A 2-4-2 arrangement across five rows. Premium rows glow brass; select any open seat to begin.</p>
+            </div>
+
+            <div class="seat-controls">
+              <label class="switch">
+                <input type="checkbox" id="premiumToggle" />
+                <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
+                <span class="switch__text">Allow premium seats <span class="switch__price">(+$480)</span></span>
+              </label>
+            </div>
+
+            <p class="seatmap-error" id="seatError" role="alert" hidden></p>
+
+            <div class="seatmap-wrap">
+              <svg class="seatmap" id="seatMap" viewBox="0 0 420 340" role="group"
+                   aria-label="Seat map. Use Tab to move between seats, Enter or Space to select.">
+                <line class="seatmap__aisle" x1="118" y1="40" x2="118" y2="330" />
+                <line class="seatmap__aisle" x1="306" y1="40" x2="306" y2="330" />
+                <!-- seats injected by JS -->
+              </svg>
+              <div class="seat-tooltip" id="seatTooltip" role="status" aria-live="off" hidden></div>
+            </div>
+
+            <ul class="legend">
+              <li class="legend__item"><span class="legend__swatch legend__swatch--available"></span>Available</li>
+              <li class="legend__item"><span class="legend__swatch legend__swatch--selected"></span>Selected</li>
+              <li class="legend__item"><span class="legend__swatch legend__swatch--premium"></span>Premium · +$480</li>
+              <li class="legend__item"><span class="legend__swatch legend__swatch--unavailable"></span>Taken</li>
+            </ul>
+          </div>
+
+          <!-- Sticky sidebar -->
+          <aside class="seat-sidebar" id="seatSidebar" aria-label="Your selection">
+            <h3 class="seat-sidebar__title">Your selection</h3>
+            <ul class="seat-sidebar__list" id="seatList"></ul>
+            <p class="seat-sidebar__empty" id="seatEmpty">No seats selected yet.</p>
+            <div class="seat-sidebar__total">
+              <span>Running total</span>
+              <strong id="seatTotal">$0</strong>
+            </div>
+            <p class="visually-hidden" id="seatLive" aria-live="polite"></p>
+            <div class="step__nav step__nav--side">
+              <button class="btn btn--ghost" id="backTo1" type="button">Back</button>
+              <button class="btn btn--brass" id="toStep3" type="button" data-magnetic>
+                <span>Review &amp; Pay</span>
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><line x1="4" y1="12" x2="18" y2="12" stroke="currentColor" stroke-width="1.4"/><path d="M13 7 L19 12 L13 17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ---------- STEP 3: REVIEW & PAY ---------- -->
+      <section class="step step--pay" id="step-3" aria-labelledby="step3-title" tabindex="-1" hidden>
+        <div class="pay-layout">
+          <div class="pay-main">
+            <div class="step__head-text">
+              <p class="eyebrow eyebrow--brass">Final step</p>
+              <h2 class="step__title" id="step3-title">Review &amp; pay</h2>
+            </div>
+
+            <div class="summary" id="summary" aria-label="Booking summary"></div>
+
+            <form class="pay-form" id="payForm" novalidate>
+              <h3 class="pay-form__title">Payment details</h3>
+
+              <div class="field" data-field="name">
+                <input class="field__input" id="ccName" name="ccName" type="text" placeholder=" " autocomplete="cc-name" />
+                <label class="field__label" for="ccName">Cardholder name</label>
+                <p class="field__error" id="err-name" hidden></p>
+              </div>
+
+              <div class="field" data-field="number">
+                <input class="field__input" id="ccNumber" name="ccNumber" type="text" inputmode="numeric" placeholder=" " autocomplete="cc-number" maxlength="19" />
+                <label class="field__label" for="ccNumber">Card number</label>
+                <p class="field__error" id="err-number" hidden></p>
+              </div>
+
+              <div class="field-row">
+                <div class="field" data-field="exp">
+                  <input class="field__input" id="ccExp" name="ccExp" type="text" inputmode="numeric" placeholder=" " autocomplete="cc-exp" maxlength="5" />
+                  <label class="field__label" for="ccExp">Expiry (MM/YY)</label>
+                  <p class="field__error" id="err-exp" hidden></p>
+                </div>
+                <div class="field" data-field="cvc">
+                  <input class="field__input" id="ccCvc" name="ccCvc" type="text" inputmode="numeric" placeholder=" " autocomplete="cc-csc" maxlength="4" />
+                  <label class="field__label" for="ccCvc">CVC</label>
+                  <p class="field__error" id="err-cvc" hidden></p>
+                </div>
+              </div>
+
+              <div class="step__nav">
+                <button class="btn btn--ghost" id="backTo2" type="button">Back</button>
+                <button class="btn btn--brass btn--pay" id="payBtn" type="submit" data-magnetic>
+                  <span id="payLabel">Pay <span id="payAmount">$0</span></span>
+                  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" fill="currentColor"/></svg>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- CONFIRMATION ---------- -->
+      <section class="step step--done" id="step-done" aria-labelledby="done-title" tabindex="-1" hidden>
+        <div class="done">
+          <svg class="done__check" viewBox="0 0 64 64" width="84" height="84" aria-hidden="true">
+            <circle cx="32" cy="32" r="30" fill="none" stroke="var(--brass)" stroke-width="2" />
+            <path class="done__tick" d="M20 33 L29 42 L45 23" fill="none" stroke="var(--brass)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <h2 class="done__title" id="done-title">Your journey is reserved</h2>
+          <p class="done__ref">Confirmation <strong id="bookingRef">AA—000000</strong></p>
+          <p class="done__note" id="doneNote"></p>
+          <button class="btn btn--ghost" id="restart" type="button">Plan another journey</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ================= TEMPLATES ================= -->
+  <template id="tpl-flight">
+    <article class="flight" tabindex="0" role="button" aria-pressed="false">
+      <div class="flight__media">
+        <picture>
+          <source media="(max-width: 560px)" srcset="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=480&h=360&q=80" />
+          <source media="(min-width: 561px)" srcset="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=720&h=420&q=80" />
+          <img class="flight__img" loading="lazy" width="720" height="420"
+               alt="Aircraft wing stretching over a blanket of clouds at altitude" />
+        </picture>
+      </div>
+      <div class="flight__body">
+        <div class="flight__times">
+          <div class="flight__end">
+            <span class="flight__clock" data-depart></span>
+            <span class="flight__code" data-from></span>
+          </div>
+          <div class="flight__path">
+            <span class="flight__dur" data-dur></span>
+            <svg class="flight__line" viewBox="0 0 80 12" width="80" height="12" aria-hidden="true">
+              <line x1="2" y1="6" x2="70" y2="6" stroke="currentColor" stroke-width="1" />
+              <path d="M70 6 L62 2 M70 6 L62 10" fill="none" stroke="currentColor" stroke-width="1" />
+            </svg>
+            <span class="flight__stops" data-stops></span>
+          </div>
+          <div class="flight__end flight__end--right">
+            <span class="flight__clock" data-arrive></span>
+            <span class="flight__code" data-to></span>
+          </div>
+        </div>
+        <div class="flight__meta">
+          <span class="flight__aircraft" data-aircraft></span>
+          <span class="flight__id" data-id></span>
+        </div>
+      </div>
+      <div class="flight__foot">
+        <span class="flight__price"><span class="flight__from">from</span> $<span data-price></span></span>
+        <span class="flight__select">Select
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><line x1="4" y1="12" x2="18" y2="12" stroke="currentColor" stroke-width="1.4"/><path d="M13 7 L19 12 L13 17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </div>
+    </article>
+  </template>
+
+  <script src="script.js"></script>
+</body>
+</html>
